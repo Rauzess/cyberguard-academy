@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberGuard Academy // Terminal</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234ade80'%3E%3Cpath d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z'/%3E%3C/svg%3E">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    body {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Efeito de Scanline (TV velha) */
+    .scanlines {
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1));
+      background-size: 100% 4px;
+      position: fixed;
+      pointer-events: none;
+      inset: 0;
+      z-index: 50;
+    }
+
+    .neon-text {
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+    }
+
+    .neon-border {
+      box-shadow: 0 0 15px rgba(74, 222, 128, 0.2);
+    }
+  </style>
+</head>
+
+<body
+  class="bg-gray-950 text-green-400 min-h-screen flex items-center justify-center p-4 overflow-hidden selection:bg-green-900 selection:text-white">
+
+  <div class="scanlines"></div>
+
+  <main class="w-full max-w-3xl relative z-10">
+
+    <div id="screen-intro" class="border-2 border-green-500/50 bg-black/80 p-8 rounded-lg neon-border text-center">
+      <i class="ph ph-shield-check text-6xl mb-4 animate-pulse"></i>
+      <h1 class="text-3xl md:text-5xl font-bold mb-2 neon-text">CYBERGUARD_v1.0</h1>
+      <p class="text-green-600 mb-8">Treinamento de Defesa Cibernética Avançada</p>
+
+      <div class="max-w-xs mx-auto space-y-4">
+        <div class="text-left text-xs text-gray-500 mb-1">IDENTIFICAÇÃO DO AGENTE:</div>
+        <input type="text" id="playerNick" placeholder="Digite seu Codinome..." maxlength="15"
+          class="w-full bg-gray-900 border border-green-700 text-green-400 p-3 rounded focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400 placeholder-green-800 text-center uppercase tracking-widest">
+
+        <button onclick="startGame()"
+          class="w-full bg-green-600 hover:bg-green-500 text-black font-bold py-3 rounded transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(74,222,128,0.4)]">
+          > INICIAR_SISTEMA
+        </button>
+      </div>
+
+      <p class="mt-8 text-xs text-gray-600">PUC-PR EXTENSION PROJECT // SECURE CONNECTION ESTABLISHED</p>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+      <div class="flex justify-between items-end mb-4 text-xs font-bold uppercase tracking-wider">
+        <div class="flex flex-col gap-1">
+          <span class="text-gray-500">Integridade do Sistema</span>
+          <div class="w-48 h-4 bg-gray-900 border border-green-900 rounded overflow-hidden relative">
+            <div id="hp-bar" class="h-full bg-green-500 transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="block text-gray-500">Ameaça Detectada</span>
+          <span id="question-count" class="text-xl text-white">01<span class="text-gray-600 text-sm">/10</span></span>
+        </div>
+      </div>
+
+      <div
+        class="border border-green-500/30 bg-gray-900/90 p-6 md:p-8 rounded-lg relative backdrop-blur-sm min-h-[300px] flex flex-col justify-center">
+        <span id="q-tag"
+          class="absolute top-4 left-4 text-[10px] bg-green-900/30 border border-green-500/30 px-2 py-1 rounded text-green-300 uppercase">Phishing</span>
+
+        <h2 id="q-text" class="text-xl md:text-2xl font-bold text-white mt-4 mb-8 leading-relaxed">
+          Carregando dados da missão...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3">
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-feedback"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur">
+      <div class="max-w-md w-full p-6 border-2 rounded-lg text-center relative" id="feedback-box">
+        <i id="feedback-icon" class="ph ph-warning text-5xl mb-4 block"></i>
+        <h3 id="feedback-title" class="text-2xl font-bold mb-2">ACESSO NEGADO</h3>
+        <p id="feedback-desc" class="text-gray-300 mb-6 text-sm leading-relaxed">Explicação do erro aqui...</p>
+        <button onclick="nextQuestion()"
+          class="px-8 py-2 border border-current hover:bg-white/10 transition-colors uppercase font-bold tracking-widest">
+          > CONTINUAR
+        </button>
+      </div>
+    </div>
+
+    <div id="screen-result"
+      class="hidden border-2 border-green-500/50 bg-black/90 p-8 rounded-lg text-center max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <h2 class="text-4xl font-bold mb-2 neon-text" id="final-title">MISSÃO CUMPRIDA</h2>
+
+      <div class="text-6xl font-bold text-white my-6" id="final-score">0</div>
+      <p class="text-gray-400 mb-6">Pontuação Final de Segurança</p>
+
+      <div class="bg-gray-900/50 p-4 rounded-lg mb-8 text-left border border-gray-800">
+        <h3 class="text-green-400 font-bold mb-4 flex items-center gap-2">
+          <i class="ph ph-chart-bar"></i> DIAGNÓSTICO DO AGENTE
+        </h3>
+        <div id="performance-report" class="space-y-3 text-sm">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <button onclick="restartGame()"
+          class="border border-green-600 text-green-400 py-3 hover:bg-green-900/30 transition rounded font-bold">
+          REINICIAR
+        </button>
+        <button onclick="downloadCertificate()"
+          class="bg-green-600 text-black font-bold py-3 hover:bg-green-500 transition rounded shadow-[0_0_15px_rgba(74,222,128,0.4)]">
+          BAIXAR CERTIFICADO
+        </button>
+      </div>
+
+      <div class="text-left border-t border-gray-800 pt-6">
+        <h4 class="text-xs text-gray-500 uppercase mb-4 tracking-widest">Top Agentes (Firebase)</h4>
+        <ul id="leaderboard-list" class="space-y-2 text-sm text-gray-400">
+          <li class="flex justify-between"><span>...Carregando</span><span>---</span></li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+
+  <script type="module" src="js/questions.js"></script>
+  <script type="module" src="js/certificate.js"></script>
+  <script type="module" src="js/script.js"></script>
+</body>
+
+</html>
